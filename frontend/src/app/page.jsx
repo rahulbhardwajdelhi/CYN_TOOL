@@ -403,7 +403,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Clock, Plus, X, Shield, Users, AlertTriangle, FileText, Trash2, Loader, ListChecks, Smartphone, Laptop, Bot } from 'lucide-react';
+import { Clock, Plus, X, Shield, Users, AlertTriangle, FileText, Trash2, Loader, ListChecks, Smartphone, Laptop, Bot, Search } from 'lucide-react';
 import axios from 'axios';
 import CYNLoader from "../app/components/Loader"
 
@@ -452,9 +452,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 //         </div>
 //     );
 // };
-<CYNLoader />
-
-
 const FullScreenLoader = () => (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-[9999] flex items-center justify-center animate-fade-in-fast">
         <div className="relative w-24 h-24">
@@ -560,9 +557,13 @@ const Home = () => {
     const [groupToDelete, setGroupToDelete] = useState(null);
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [groups, setGroups] = useState([]);
+    const [groupSearch, setGroupSearch] = useState('');
     const [stats, setStats] = useState({ suspiciousTotal: 0, normalTotal: 0 });
     const [formData, setFormData] = useState({ groupName: '', metadataFile: null, listSize: 10 });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const filteredGroups = groups.filter(group =>
+        group.name.toLowerCase().includes(groupSearch.trim().toLowerCase())
+    );
 
     const closeFormModal = useCallback(() => { setIsFormModalOpen(false); setFormData({ groupName: '', metadataFile: null, listSize: 10 }); }, []);
     const openDeleteModal = (groupName) => { setGroupToDelete(groupName); setIsDeleteModalOpen(true); };
@@ -717,15 +718,35 @@ const Home = () => {
                             </div>
                         </div>
                     </header>
-                    <main className="max-w-7xl mx-auto px-6 py-8">
+                    <main className="max-w-7xl mx-auto px-6 py-8 pb-32 sm:pb-8">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                             <StatCard icon={FileText} label="Total Groups" value={groups.length} valueColor="text-[#00ff41]" borderColor="#00ff41" />
                             <StatCard icon={AlertTriangle} label="Suspicious Total" value={stats.suspiciousTotal} valueColor="text-[#ff1744]" borderColor="#ef4444" />
                             <StatCard icon={Users} label="Normal Total" value={stats.normalTotal} valueColor="text-[#00ff41]" borderColor="#00ff41" />
                         </div>
+                        {groups.length > 0 && (
+                            <div className="relative mb-6 max-w-xl">
+                                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-500" aria-hidden="true" />
+                                <input
+                                    type="search"
+                                    value={groupSearch}
+                                    onChange={event => setGroupSearch(event.target.value)}
+                                    placeholder="Search groups..."
+                                    aria-label="Search groups"
+                                    className="w-full rounded-xl border border-neutral-800 bg-black/60 py-3 pl-12 pr-4 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-[#00ff41] focus:outline-none focus:ring-1 focus:ring-[#00ff41]"
+                                />
+                            </div>
+                        )}
                         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-                            {groups.map((group, index) => (<GroupCard key={group.name} group={group} index={index} onDelete={openDeleteModal} onViewDetails={openDetailModal} />))}
+                            {filteredGroups.map((group, index) => (<GroupCard key={group.name} group={group} index={index} onDelete={openDeleteModal} onViewDetails={openDetailModal} />))}
                         </div>
+                        {groups.length > 0 && filteredGroups.length === 0 && (
+                            <div className="col-span-full rounded-2xl border border-neutral-800 bg-black/40 py-16 text-center">
+                                <Search className="mx-auto mb-4 h-10 w-10 text-neutral-600" aria-hidden="true" />
+                                <h2 className="mb-2 text-xl font-bold text-neutral-300">NO_GROUPS_FOUND</h2>
+                                <p className="text-sm text-neutral-500">Try another search term.</p>
+                            </div>
+                        )}
                         {groups.length === 0 && (
                             <div className="text-center py-20 col-span-full">
                                 <Shield className="w-16 h-16 text-[#333333] mx-auto mb-4" />
@@ -735,16 +756,16 @@ const Home = () => {
                         )}
                     </main>
                 </div>
-                <div className="fixed bottom-8 right-8 z-30 flex items-center gap-4">
-                    <Link href={`/telegramBot`} >
-                        <button onClick={() => console.log("Bot Analysis Clicked")} className="group bg-gradient-to-r from-[#00A8FF] to-[#007BFF] text-white font-bold py-4 px-6 rounded-2xl shadow-2xl shadow-[#00A8FF]/30 transition-all duration-300 transform hover:scale-105 hover:shadow-[#00A8FF]/50 flex items-center space-x-3">
+                <div className="fixed bottom-4 left-4 right-4 z-30 flex items-center gap-3 rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl backdrop-blur-md sm:bottom-8 sm:left-auto sm:right-8 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+                    <Link href="/telegramBot" className="flex-1 sm:flex-none">
+                        <span className="group flex w-full items-center justify-center space-x-2 rounded-2xl bg-gradient-to-r from-[#00A8FF] to-[#007BFF] px-3 py-3 text-xs font-bold text-white shadow-lg shadow-[#00A8FF]/30 transition-all duration-300 hover:scale-105 hover:shadow-[#00A8FF]/50 sm:w-auto sm:space-x-3 sm:px-6 sm:py-4 sm:text-base">
                             <Bot className="w-6 h-6 group-hover:animate-pulse" />
-                            <span>CYN_BOT_ANALYSIS</span>
-                        </button>
+                            <span className="whitespace-nowrap">CYN_BOT_ANALYSIS</span>
+                        </span>
                     </Link>
-                    <button onClick={() => setIsFormModalOpen(true)} className="group bg-gradient-to-r from-[#00ff41] to-[#4caf50] text-black font-bold py-4 px-6 rounded-2xl shadow-2xl shadow-[#00ff41]/30 transition-all duration-300 transform hover:scale-105 hover:shadow-[#00ff41]/50 flex items-center space-x-3">
-                        <Plus className="w-6 h-6 group-hover:rotate-90 transition-transform duration-300" />
-                        <span>NEW_GROUP</span>
+                    <button onClick={() => setIsFormModalOpen(true)} className="group flex flex-1 items-center justify-center space-x-2 rounded-2xl bg-gradient-to-r from-[#00ff41] to-[#4caf50] px-3 py-3 text-xs font-bold text-black shadow-lg shadow-[#00ff41]/30 transition-all duration-300 hover:scale-105 hover:shadow-[#00ff41]/50 sm:flex-none sm:space-x-3 sm:px-6 sm:py-4 sm:text-base">
+                        <Plus className="h-5 w-5 transition-transform duration-300 group-hover:rotate-90 sm:h-6 sm:w-6" />
+                        <span className="whitespace-nowrap">NEW_GROUP</span>
                     </button>
                 </div>
 
