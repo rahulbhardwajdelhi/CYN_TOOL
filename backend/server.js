@@ -6,6 +6,7 @@ const cors = require("cors");
 const main=require("../backend/config/DB");
 require("dotenv").config();
 const Prediction = require("./model/Data");
+const AnalysisRun = require("./model/AnalysisRun");
 const axios=require("axios")
 
 const app = express();
@@ -28,16 +29,8 @@ app.post("/predict", async (req, res) => {
     const { GroupName, Metadata } = req.body;
     const number = req.query.listsize;
 
-    // ✅ 1. Get the total number of users from the uploaded metadata
     const totalUserCount = Array.isArray(Metadata) ? Metadata.length : 0;
-    console.log("totalUser",totalUserCount);
-
-    // ✅ 2. Calculate normal_count by subtracting the requested suspicious count
-    // parseInt ensures the 'number' from the query is treated as an integer
-    const normal_count = totalUserCount - (parseInt(number, 10) || 0);
-    console.log("totalNormalUser",normal_count);
-
-    console.log(`Total users: ${totalUserCount}, Suspicious requested: ${number}, Calculated normal_count: ${normal_count}`);
+    console.log(`Analyzing ${totalUserCount} users for group '${GroupName}'`);
 
     const python = spawn("python", ["predict.py", "--topk", number]);
 
@@ -95,18 +88,30 @@ app.post("/predict", async (req, res) => {
                 }),
             };
 
+            const normal_count = Math.max(
+                0,
+                totalUserCount - response.suspicious_users.length
+            );
+
             await Prediction.deleteMany({ GroupName });
 
-            // ✅ 3. Insert new predictions, adding the 'normal_count' to each document
             if (response.suspicious_users.length > 0) {
                 await Prediction.insertMany(
                     response.suspicious_users.map((user) => ({
                         GroupName,
-                        normal_count: normal_count, // Use the count calculated above
+                        normal_count,
                         ...user,
                     }))
                 );
             }
+
+            await AnalysisRun.create({
+                GroupName,
+                total_user: totalUserCount,
+                normal_count,
+                suspicious_count: response.suspicious_users.length,
+                top_k: response.top_k,
+            });
 
             res.json(response);
         } catch (err) {
@@ -395,6 +400,8 @@ app.delete("/deleteGroup/:groupToDelete", async (req, res) => {
     if (result.deletedCount === 0) {
       return res.status(404).json({ message: "Group not found." });
     }
+
+    await AnalysisRun.deleteMany({ GroupName: groupToDelete });
 
     console.log(`Deleted group: ${groupToDelete} (${result.deletedCount} users removed)`);
 
