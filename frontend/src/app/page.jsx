@@ -479,21 +479,26 @@ const StatCard = ({ icon: Icon, label, value, valueColor, borderColor }) => (
 );
 
 const GroupCard = ({ group, index, onDelete, onViewDetails }) => (
-    <div
-        onClick={() => onViewDetails(group)}
-        className="group relative bg-gradient-to-br from-[#0a0a0a] to-[#111111] rounded-2xl border border-[#1a1a1a] transition-all duration-500 hover:border-[#00ff41] hover:shadow-2xl hover:shadow-[#00ff41]/20 animate-fade-in overflow-hidden hover:-translate-y-1 hover:scale-[1.02] cursor-pointer"
+    <article
+        className="group relative bg-gradient-to-br from-[#0a0a0a] to-[#111111] rounded-2xl border border-[#1a1a1a] transition-all duration-500 hover:border-[#00ff41] hover:shadow-2xl hover:shadow-[#00ff41]/20 animate-fade-in overflow-hidden hover:-translate-y-1 hover:scale-[1.02]"
         style={{ animationDelay: `${index * 100}ms` }}
     >
-        <div className="absolute inset-0 opacity-5">
+        <button
+            type="button"
+            onClick={() => onViewDetails(group)}
+            aria-label={`View details for ${group.name}`}
+            className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00ff41]"
+        />
+        <div className="pointer-events-none absolute inset-0 opacity-5">
             <div className="w-full h-full" style={{ backgroundImage: `linear-gradient(rgba(0,255,65,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,65,0.1) 1px, transparent 1px)`, backgroundSize: '20px 20px' }}></div>
         </div>
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        <div className="pointer-events-none absolute top-4 right-4 z-20 flex items-center gap-2">
             <div className={`w-3 h-3 rounded-full ${group.status === 'active' ? 'bg-[#00ff41]' : 'bg-[#ff7043]'} animate-pulse`} title={`Status: ${group.status}`}></div>
-            <button onClick={(e) => { e.stopPropagation(); onDelete(group.name); }} className="text-neutral-600 hover:text-red-500 transition-all duration-200 opacity-0 group-hover:opacity-100" aria-label={`Delete group ${group.name}`} title="Delete Group">
+            <button onClick={() => onDelete(group.name)} className="pointer-events-auto text-neutral-600 transition-all duration-200 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:text-red-500 focus-visible:opacity-100" aria-label={`Delete group ${group.name}`} title="Delete Group">
                 <Trash2 className="w-4 h-4" />
             </button>
         </div>
-        <div className="relative z-10">
+        <div className="pointer-events-none relative z-20">
             <div className="px-6 py-4 border-b border-[#1a1a1a] group-hover:border-[#00ff41]/30 transition-colors duration-300">
                 <h3 className="text-lg font-bold text-[#e0e0e0] truncate group-hover:text-[#00ff41] transition-colors duration-300 pr-12">
                     <Shield className="inline w-5 h-5 mr-3 text-[#00ff41]" />
@@ -530,7 +535,7 @@ const GroupCard = ({ group, index, onDelete, onViewDetails }) => (
                 </div>
             </div>
         </div>
-    </div>
+    </article>
 );
 
 const Modal = ({ isOpen, onClose, children }) => {
