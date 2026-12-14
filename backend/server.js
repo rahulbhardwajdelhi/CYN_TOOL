@@ -8,6 +8,7 @@ require("dotenv").config();
 const Prediction = require("./model/Data");
 const AnalysisRun = require("./model/AnalysisRun");
 const axios=require("axios")
+const transactionsRouter = require("./routes/transactions");
 
 const app = express();
 
@@ -16,11 +17,12 @@ const app = express();
 // ---------------------
 app.use(cors({
   origin: "http://localhost:3000",  // your frontend (React)
-  methods: ["GET", "POST","DELETE"],
+  methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true
 }));
 
 app.use(bodyParser.json({ limit: "50mb" }));
+app.use("/transactions", transactionsRouter);
 
 // ---------------------
 // Prediction Route
