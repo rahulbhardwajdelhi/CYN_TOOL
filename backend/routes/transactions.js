@@ -14,6 +14,7 @@ const writableFields = [
   "description",
 ];
 const maximumPageSize = 100;
+const transactionStatuses = ["pending", "completed", "failed", "reversed"];
 
 function sendError(res, error, operation) {
   if (error.name === "ValidationError" || error.name === "CastError") {
@@ -59,6 +60,14 @@ router.get("/", async (req, res) => {
       }
       filter[field] = req.query[field].trim();
     }
+  }
+  if (req.query.status !== undefined) {
+    if (typeof req.query.status !== "string" || !transactionStatuses.includes(req.query.status)) {
+      return res.status(400).json({
+        error: `status must be one of: ${transactionStatuses.join(", ")}.`,
+      });
+    }
+    filter.status = req.query.status;
   }
 
   try {
